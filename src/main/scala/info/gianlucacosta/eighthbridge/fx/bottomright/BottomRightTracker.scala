@@ -4,7 +4,7 @@ import scalafx.geometry.Point2D
 
 class BottomRightTracker extends HasBottomRight {
   private var bottomRightByItem: Map[HasBottomRight, Point2D] =
-    Map[HasBottomRight, Point2D]()
+    Map()
 
   private val rightFringe =
     new Fringe(recomputeRight)

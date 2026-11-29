@@ -37,7 +37,7 @@ class UnionFind[V <: Vertex, E <: Edge] private(
       graph =
         graph,
       edges =
-        Set[E](),
+        Set(),
       hasCycles =
         false,
       rootByVertex =

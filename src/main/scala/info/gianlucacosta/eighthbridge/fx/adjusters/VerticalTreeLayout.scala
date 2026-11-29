@@ -20,13 +20,13 @@ class VerticalTreeLayout(
                         ) extends GraphAdjuster {
 
   private var bandByVertex: Map[VisualVertex, Double] =
-    Map[VisualVertex, Double]()
+    Map()
 
   private var heightByVertex: Map[VisualVertex, Double] =
-    Map[VisualVertex, Double]()
+    Map()
 
   private var maxHeightByLevel: Map[Level, Double] =
-    Map[Level, Double]()
+    Map()
 
   private def registerMetrics(graphCanvas: GraphCanvas, graph: Graph[VisualVertex, VisualArc]): Unit = {
     def registerMetrics(level: Level, vertex: VisualVertex): Unit = {

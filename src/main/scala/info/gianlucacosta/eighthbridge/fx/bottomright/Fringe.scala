@@ -7,9 +7,8 @@ private class Fringe(onEmpty: () => Unit) {
   def value: Double =
     _value
 
-  //TODO! Simplify the notation for empty collections?
   private var items: Set[Any] =
-    Set[Any]()
+    Set()
 
   def notifyItemValue(item: Any, itemValue: Double): Unit = {
     Math.signum(itemValue - _value) match {

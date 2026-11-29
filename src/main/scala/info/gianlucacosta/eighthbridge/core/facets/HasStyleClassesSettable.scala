@@ -2,7 +2,7 @@ package info.gianlucacosta.eighthbridge.core.facets
 
 trait HasStyleClassesSettable extends TimestampedPrototype with HasStyleClasses {
   private var _styleClasses: Set[String] =
-    Set[String]()
+    Set()
 
   override def styleClasses: Set[String] =
     _styleClasses

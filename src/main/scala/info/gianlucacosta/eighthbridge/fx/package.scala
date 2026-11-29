@@ -35,8 +35,8 @@ package object fx {
 
     def deselectAll: VisualGraph =
       self.setSelection(
-        Set[VisualVertex](),
-        Set[VisualLink]()
+        Set(),
+        Set()
       )
 
     def setSelection(

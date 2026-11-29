@@ -38,7 +38,7 @@ object MapUtils {
         entry
 
       val setToUpdate =
-        self.getOrElse(key, Set[V]())
+        self.getOrElse(key, Set())
 
       val updatedSet =
         setToUpdate + value

@@ -163,10 +163,10 @@ class GraphCanvas extends Pane with PanContext with ZoomContext {
 
   def fullRender(): Unit = {
     _vertexNodesByVertex =
-      Map[VisualVertex, VertexNode]()
+      Map()
 
     _linkNodesByLink =
-      Map[VisualLink, LinkNode]()
+      Map()
 
     vertexNodes.children.clear()
 

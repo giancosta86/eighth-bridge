@@ -63,7 +63,7 @@ package object facets {
         ).asInstanceOf[Graph[TargetV, TargetL]]
 
       var targetVertexBySourceVertex: Map[SourceV, TargetV] =
-        Map[SourceV, TargetV]()
+        Map()
 
       self.vertexes.foreach(sourceVertex => {
         val targetVertex =

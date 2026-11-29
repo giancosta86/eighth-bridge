@@ -35,16 +35,16 @@ object TimestampedGraphDiff {
   TimestampedGraphDiff[V, L] =
     TimestampedGraphDiff(
       updatedVertexes =
-        Set[V](),
+        Set(),
       updatedLinks =
-        Set[L](),
+        Set(),
       addedVertexes =
         graph.vertexes,
       addedLinks =
         graph.links,
       removedVertexes =
-        Set[V](),
+        Set(),
       removedLinks =
-        Set[L]()
+        Set()
     )
 }

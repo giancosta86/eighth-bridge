@@ -121,7 +121,7 @@ final class Graph[
   def getLinksBetween(anchors: Anchors[V]): Set[L] =
     linksByAnchors.getOrElse(
       anchors,
-      Set[L]()
+      Set()
     )
 
   def getLinksBetween(firstAnchor: V, secondAnchor: V): Set[L] = {
@@ -234,7 +234,7 @@ final class Graph[
   def getNeighbors(vertex: V): Set[V] =
     neighborsByVertex.getOrElse(
       vertex,
-      Set[V]()
+      Set()
     )
 
   @transient
@@ -269,7 +269,7 @@ final class Graph[
   def getConnectedLinks(vertex: V): Set[L] =
     connectedLinksByVertex.getOrElse(
       vertex,
-      Set[L]()
+      Set()
     )
 
   override def equals(obj: Any): Boolean = {
@@ -293,9 +293,9 @@ object Graph {
   def createUndirected[V <: Vertex, E <: Edge](): Graph[V, E] =
     new Graph[V, E](
       vertexes =
-        Set[V](),
+        Set(),
       linksByAnchors =
-        Map[Anchors[V], Set[E]](),
+        Map(),
       anchorsCreator =
         (one, another) => new UndirectedAnchors[V](one, another),
       isDirected =
@@ -305,9 +305,9 @@ object Graph {
   def createDirected[V <: Vertex, A <: Arc](): Graph[V, A] = {
     new Graph[V, A](
       vertexes =
-        Set[V](),
+        Set(),
       linksByAnchors =
-        Map[Anchors[V], Set[A]](),
+        Map(),
       anchorsCreator =
         (source, target) => new DirectedAnchors[V](source, target),
       isDirected =
