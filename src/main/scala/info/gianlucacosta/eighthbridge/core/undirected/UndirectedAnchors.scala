@@ -1,6 +1,7 @@
 package info.gianlucacosta.eighthbridge.core.undirected
 
-import info.gianlucacosta.eighthbridge.core.{Anchors, Vertex}
+import info.gianlucacosta.eighthbridge.core.facets.HasName
+import info.gianlucacosta.eighthbridge.core.{Anchors, Facet, Vertex}
 
 class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)
   extends Anchors[V](oneVertex, anotherVertex) {
@@ -18,6 +19,15 @@ class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)
   override protected def actualEquals(other: Anchors[V]): Boolean =
     toSet == other.toSet
 
-  override def toString: String =
-    s"{${oneVertex}, ${anotherVertex}}"
+  override def toString: String = {
+    Facet.as[HasName](oneVertex).flatMap(oneVertexNamed =>
+      Facet.as[HasName](anotherVertex).map(anotherVertexNamed =>
+        (oneVertexNamed, anotherVertexNamed)
+          .sortedNamePair
+      )
+    ).getOrElse(
+      toPair
+    )
+      .toString()
+  }
 }

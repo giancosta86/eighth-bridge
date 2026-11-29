@@ -18,5 +18,5 @@ class DirectedAnchors[V <: Vertex](val source: V, val target: V)
     toPair == other.toPair
 
   override def toString: String =
-    s"(${source}, ${target})"
+    (source, target).toString()
 }
