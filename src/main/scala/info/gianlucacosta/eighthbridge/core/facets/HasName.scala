@@ -23,4 +23,12 @@ object HasName {
       else
         (self._2.name, self._1.name)
   }
+
+  implicit class NamedIterableExtensions(self: Iterable[HasName]) {
+    def sortedNames: List[String] =
+      self
+        .map(_.name)
+        .toList
+        .sorted
+  }
 }
