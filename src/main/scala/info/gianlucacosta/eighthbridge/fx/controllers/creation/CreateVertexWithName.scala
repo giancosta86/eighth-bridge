@@ -48,18 +48,18 @@ trait CreateVertexWithName
   /**
    * Given a vertex index, returns the vertex name
    *
-   * @param vertexIndex
+   * @param index
    * @return
    */
-  protected def getVertexName(vertexIndex: Int): String =
-    s"V${vertexIndex}"
+  protected def getVertexName(index: Int): String =
+    s"V${index}"
 
   /**
    * Actually instantiate the vertex
    *
    * @param center
-   * @param vertexName
+   * @param name
    * @return
    */
-  protected def createNamedVertex(center: Point2D, vertexName: String): VisualVertex with HasName
+  protected def createNamedVertex(center: Point2D, name: String): VisualVertex with HasName
 }
