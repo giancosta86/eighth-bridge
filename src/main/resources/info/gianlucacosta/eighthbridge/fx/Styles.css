@@ -80,7 +80,8 @@
 }
 
 .link .label {
-    -fx-font: 14 Arial;
+    -fx-font: 17 Arial;
+    -fx-font-weight: bold;
     -fx-fill: black;
 }
 
