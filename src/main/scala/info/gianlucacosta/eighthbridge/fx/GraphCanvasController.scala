@@ -9,8 +9,6 @@ import scalafx.geometry.Point2D
  * Controller providing behavior for GraphCanvas
  */
 class GraphCanvasController {
-  //TODO! Introduce "type V" and "type L" in this root controller, too?
-
   private var _graphCanvas: GraphCanvas = _
 
   protected[fx] final def graphCanvas: GraphCanvas =
