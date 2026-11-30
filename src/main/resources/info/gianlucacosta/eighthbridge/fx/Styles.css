@@ -26,7 +26,8 @@
 
 .vertex .label {
     -fx-font-family: Arial;
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 
     -fx-text-fill: black;
 
@@ -80,7 +81,8 @@
 }
 
 .link .label {
-    -fx-font: 17 Arial;
+    -fx-font-family: Arial;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
     -fx-fill: black;
 }
