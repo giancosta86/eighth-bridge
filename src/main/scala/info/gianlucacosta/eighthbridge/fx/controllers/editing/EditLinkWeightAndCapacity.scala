@@ -15,14 +15,36 @@ trait EditLinkWeightAndCapacity extends EditLink {
   def maxValueForCapacity: Weight =
     Weight.MaxValue
 
-  override protected def doEditLink(link: L): Option[L] = {
+  protected val enforceLimitedCapacity: Boolean
+
+  private def askForNewCapacity(link: L): Option[Weight] =
     InputDialogs.askForDouble(
-        message = "Capacity:",
-        initialValue = link.capacity,
-        minValue = minValueForCapacity,
-        maxValue = maxValueForCapacity,
-        header = "Edit link..."
-      )
+      message = "Capacity:",
+      initialValue = link.capacity,
+      minValue = minValueForCapacity,
+      maxValue = maxValueForCapacity,
+      header = "Edit link..."
+    )
+
+  override protected def doEditLink(link: L): Option[L] = {
+    val updatedCapacity: Option[Weight] =
+      if (enforceLimitedCapacity)
+        askForNewCapacity(link)
+      else {
+        InputDialogs.askYesNoCancel(
+          message =
+            "Should the link have limited capacity?",
+          header =
+            "Edit link..."
+        ).flatMap(limitedCapacityRequested =>
+          if (limitedCapacityRequested) {
+            askForNewCapacity(link)
+          } else
+            Some(Weight.PositiveInfinity)
+        )
+      }
+
+    updatedCapacity
       .flatMap(newCapacity => {
         InputDialogs.askForDouble(
             message = "Weight:",
