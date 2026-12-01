@@ -9,7 +9,7 @@ trait HasWeightBounded extends HasWeight {
 
   override def toString: String =
     if (capacity < Weight.PositiveInfinity)
-      s"(${Numbers.smartString(weight)}; ${Numbers.smartString(capacity)}"
+      s"${Numbers.smartString(weight)};${Numbers.smartString(capacity)}"
     else
       super.toString
 }
