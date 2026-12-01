@@ -30,6 +30,10 @@ object Entity {
   implicit class EntityListExtensions[E <: Entity](self: List[E]) {
     def update(updated: E): List[E] =
       self.map(_.update(updated))
+
+    def remove(entity: E): List[E] =
+      self
+        .filter(_ != entity)
   }
 
   implicit class EntitySetExtensions[E <: Entity](self: Set[E]) {
