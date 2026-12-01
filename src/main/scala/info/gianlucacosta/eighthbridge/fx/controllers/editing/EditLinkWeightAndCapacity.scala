@@ -15,7 +15,7 @@ trait EditLinkWeightAndCapacity extends EditLink {
   def maxValueForCapacity: Weight =
     Weight.MaxValue
 
-  override def doEditLink(link: L): Option[L] = {
+  override protected def doEditLink(link: L): Option[L] = {
     InputDialogs.askForDouble(
         message = "Capacity:",
         initialValue = link.capacity,
