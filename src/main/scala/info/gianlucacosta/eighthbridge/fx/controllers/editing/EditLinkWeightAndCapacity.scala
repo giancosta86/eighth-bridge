@@ -30,7 +30,10 @@ trait EditLinkWeightAndCapacity extends EditLink {
       message =
         "Capacity:",
       initialValue =
-        link.capacity,
+        if (link.capacity.isInfinite)
+          link.weight
+        else
+          link.capacity,
       minValue =
         Math.max(minValueForCapacity, link.demand),
       maxValue =
