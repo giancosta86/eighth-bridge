@@ -131,6 +131,9 @@ final class Graph[
     getLinksBetween(anchors)
   }
 
+  def getLinksBetween(anchors: (V, V)): Set[L] =
+    getLinksBetween(anchors._1, anchors._2)
+
   def getAnchorPair(link: L): Option[(V, V)] =
     anchorsByLink
       .get(link)
