@@ -87,10 +87,6 @@ private class BarbsNode(
 private object BarbsNode {
   implicit class ArcBarbsExtensions(self: Barbs) {
     def getSidePoints(arrowSource: Point2D, arrowTarget: Point2D): Option[(Point2D, Point2D)] = {
-      if (arrowSource == arrowTarget) {
-        return None
-      }
-
       val barbAngle =
         toRadians(self.angleInDegrees)
 
@@ -109,33 +105,54 @@ private object BarbsNode {
       val d =
         arrowSource.x * deltaX + arrowSource.y * deltaY - a + self.length * sqrt(a) * cos(barbAngle)
 
-      val halfB =
-        arrowTarget.y * deltaX * deltaY - arrowTarget.x * squaredDeltaY - d * deltaX
+      if (deltaY != 0) {
+        val halfB =
+          arrowTarget.y * deltaX * deltaY - arrowTarget.x * squaredDeltaY - d * deltaX
 
-      val c =
-        squaredDeltaY * (arrowTarget.x * arrowTarget.x + arrowTarget.y * arrowTarget.y - self.length * self.length) + d * (d - 2 * arrowTarget.y * deltaY)
+        val c =
+          squaredDeltaY * (arrowTarget.x * arrowTarget.x + arrowTarget.y * arrowTarget.y - self.length * self.length) + d * (d - 2 * arrowTarget.y * deltaY)
 
-      val deltaQuarterRoot =
-        sqrt(halfB * halfB - a * c)
+        val deltaQuarterRoot =
+          sqrt(halfB * halfB - a * c)
 
-      val leftX =
-        (-halfB - deltaQuarterRoot) / a
+        val leftX =
+          (-halfB - deltaQuarterRoot) / a
 
-      val leftY =
-        (d - deltaX * leftX) / deltaY
+        val leftY =
+          (d - deltaX * leftX) / deltaY
 
-      val rightX =
-        (-halfB + deltaQuarterRoot) / a
+        val rightX =
+          (-halfB + deltaQuarterRoot) / a
 
-      val rightY =
-        (d - deltaX * rightX) / deltaY
+        val rightY =
+          (d - deltaX * rightX) / deltaY
 
-      Some(
-        (
-          new Point2D(leftX, leftY),
-          new Point2D(rightX, rightY)
+        Some(
+          (
+            new Point2D(leftX, leftY),
+            new Point2D(rightX, rightY)
+          )
         )
-      )
+      } else {
+        if (deltaX != 0) {
+          val sharedX =
+            d / deltaX
+
+          val horizontalSide =
+            Math.abs(arrowTarget.x - sharedX)
+
+          val verticalSide =
+            Math.sqrt(self.length * self.length - horizontalSide * horizontalSide)
+
+          Some(
+            (
+              new Point2D(sharedX, arrowTarget.y - verticalSide),
+              new Point2D(sharedX, arrowTarget.y + verticalSide)
+            )
+          )
+        } else
+          None
+      }
     }
   }
 }
