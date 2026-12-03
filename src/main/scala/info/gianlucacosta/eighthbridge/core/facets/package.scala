@@ -51,10 +51,10 @@ package object facets {
         Facet.as[HasWeightBounded](source).foreach(facetedSource => {
           result =
             facetedResult.setWeight(
-              demand=
-                facetedSource.demand,
               weight=
                 facetedSource.weight,
+              demand=
+                facetedSource.demand,
               capacity=
                 facetedSource.capacity
             ).asInstanceOf[T]

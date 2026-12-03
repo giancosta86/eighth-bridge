@@ -19,10 +19,7 @@ trait EditLinkWeight
         header = "Edit link..."
       )
       .map(newWeight =>
-        link.setWeight(
-          weight =
-            newWeight
-        )
+        link.setWeight(newWeight)
       )
   }
 }

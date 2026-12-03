@@ -22,8 +22,8 @@ trait HasWeightBoundedSettable extends TimestampedPrototype with HasWeightBounde
     _capacity
 
   def setWeight(
-                 demand: Weight = _demand,
                  weight: Weight = _weight,
+                 demand: Weight = _demand,
                  capacity: Weight = _capacity
                ): this.type =
     if (demand != _demand ||
