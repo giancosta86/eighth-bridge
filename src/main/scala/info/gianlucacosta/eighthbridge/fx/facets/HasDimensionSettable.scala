@@ -1,9 +1,9 @@
 package info.gianlucacosta.eighthbridge.fx.facets
 
-import info.gianlucacosta.eighthbridge.core.facets.TimestampedPrototype
+import info.gianlucacosta.helios.facets.TimestampedFacet
 import scalafx.geometry.Dimension2D
 
-trait HasDimensionSettable extends TimestampedPrototype with HasDimension {
+trait HasDimensionSettable extends TimestampedFacet with HasDimension {
   private var _dimension: Dimension2D =
     new Dimension2D(0, 0)
 

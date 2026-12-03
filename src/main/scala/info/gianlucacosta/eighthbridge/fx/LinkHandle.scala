@@ -1,8 +1,8 @@
 package info.gianlucacosta.eighthbridge.fx
 
-import info.gianlucacosta.eighthbridge.core.entities.IntBasedEntity
-import info.gianlucacosta.eighthbridge.core.facets.TimestampedPrototype
 import info.gianlucacosta.eighthbridge.fx.facets.{HasCenterSettable, HasDimensionSettable}
+import info.gianlucacosta.helios.entities.IntBasedEntity
+import info.gianlucacosta.helios.facets.TimestampedPrototype
 import scalafx.geometry.Point2D
 
 class LinkHandle extends TimestampedPrototype

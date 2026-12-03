@@ -1,6 +1,8 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
-trait HasLabelSettable extends TimestampedPrototype with HasLabel {
+import info.gianlucacosta.helios.facets.TimestampedFacet
+
+trait HasLabelSettable extends TimestampedFacet with HasLabel {
   private var _label: String =
     ""
 

@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.core.entities
+package info.gianlucacosta.helios.entities
 
 trait IntBasedEntity extends Entity {
   override type Id =

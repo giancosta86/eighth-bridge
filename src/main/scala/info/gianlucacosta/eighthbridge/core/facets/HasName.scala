@@ -1,11 +1,13 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
+import info.gianlucacosta.helios.facets.Facet
+
 import scala.language.implicitConversions
 
 /**
  * Object having a name
  */
-trait HasName {
+trait HasName extends Facet {
   def name: String
 
   override def toString: String =

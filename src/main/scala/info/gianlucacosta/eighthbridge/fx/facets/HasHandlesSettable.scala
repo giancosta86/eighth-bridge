@@ -1,9 +1,9 @@
 package info.gianlucacosta.eighthbridge.fx.facets
 
-import info.gianlucacosta.eighthbridge.core.facets.TimestampedPrototype
 import info.gianlucacosta.eighthbridge.fx.LinkHandle
+import info.gianlucacosta.helios.facets.TimestampedFacet
 
-trait HasHandlesSettable extends TimestampedPrototype with HasHandles {
+trait HasHandlesSettable extends TimestampedFacet with HasHandles {
   private var _handles: List[LinkHandle] =
     Nil
 

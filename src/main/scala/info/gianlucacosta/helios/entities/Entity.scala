@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.core.entities
+package info.gianlucacosta.helios.entities
 
 trait Entity {
   type Id

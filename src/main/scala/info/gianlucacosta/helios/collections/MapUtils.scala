@@ -1,6 +1,6 @@
-package info.gianlucacosta.eighthbridge.core
+package info.gianlucacosta.helios.collections
 
-//TODO! Move to Helios!
+//TODO! Keep this?
 object MapUtils {
   implicit class MapOfListExtensions[K, V](self: Map[K, List[V]]) {
     def safePrepend(entry: (K, V)): Map[K, List[V]] = {

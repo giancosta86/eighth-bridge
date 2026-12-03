@@ -1,9 +1,9 @@
 package info.gianlucacosta.eighthbridge.fx.facets
 
-import info.gianlucacosta.eighthbridge.core.facets.TimestampedPrototype
+import info.gianlucacosta.helios.facets.TimestampedFacet
 import scalafx.geometry.Point2D
 
-trait HasOptionalCustomLabelCenterSettable extends TimestampedPrototype with HasOptionalCustomLabelCenter {
+trait HasOptionalCustomLabelCenterSettable extends TimestampedFacet with HasOptionalCustomLabelCenter {
   private var _customLabelCenter: Option[Point2D] =
     None
 

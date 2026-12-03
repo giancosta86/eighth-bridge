@@ -1,8 +1,9 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
+import info.gianlucacosta.helios.facets.TimestampedFacet
 import info.gianlucacosta.helios.mathutils.Numbers
 
-trait HasWeightBoundedSettable extends TimestampedPrototype with HasWeightBounded {
+trait HasBoundedWeightSettable extends TimestampedFacet with HasBoundedWeight {
   private var _demand: Weight =
     0
 
@@ -20,6 +21,16 @@ trait HasWeightBoundedSettable extends TimestampedPrototype with HasWeightBounde
 
   override def capacity: Weight =
     _capacity
+
+  def setBoundedWeight(boundedWeight: BoundedWeight): this.type =
+    setWeight(
+      weight =
+        boundedWeight.weight,
+      demand =
+        boundedWeight.demand,
+      capacity =
+        boundedWeight.capacity
+    )
 
   def setWeight(
                  weight: Weight = _weight,

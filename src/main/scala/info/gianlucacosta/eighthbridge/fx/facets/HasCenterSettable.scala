@@ -1,9 +1,9 @@
 package info.gianlucacosta.eighthbridge.fx.facets
 
-import info.gianlucacosta.eighthbridge.core.facets.TimestampedPrototype
+import info.gianlucacosta.helios.facets.TimestampedFacet
 import scalafx.geometry.Point2D
 
-trait HasCenterSettable extends TimestampedPrototype with HasCenter {
+trait HasCenterSettable extends TimestampedFacet with HasCenter {
   private var _center: Point2D =
     new Point2D(0, 0)
 

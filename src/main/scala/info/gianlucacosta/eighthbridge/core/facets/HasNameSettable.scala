@@ -1,6 +1,8 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
-trait HasNameSettable extends TimestampedPrototype with HasName {
+import info.gianlucacosta.helios.facets.TimestampedFacet
+
+trait HasNameSettable extends TimestampedFacet with HasName {
   private var _name: String =
     ""
 

@@ -1,6 +1,8 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
-trait HasSelectedSettable extends TimestampedPrototype with HasSelected {
+import info.gianlucacosta.helios.facets.TimestampedFacet
+
+trait HasSelectedSettable extends TimestampedFacet with HasSelected {
   private var _selected: Boolean =
     false
 

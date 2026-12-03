@@ -1,9 +1,10 @@
 package info.gianlucacosta.eighthbridge
 
+import info.gianlucacosta.eighthbridge.core.Graph
 import info.gianlucacosta.eighthbridge.core.facets.{HasSelected, HasSelectedSettable}
-import info.gianlucacosta.eighthbridge.core.{Facet, Graph}
 import info.gianlucacosta.eighthbridge.fx.Delta2D._
 import info.gianlucacosta.eighthbridge.fx.facets.HasCenterSettable
+import info.gianlucacosta.helios.facets.Facet
 import info.gianlucacosta.helios.fx.Includes.extendPoint2D
 
 package object fx {

@@ -1,8 +1,10 @@
-package info.gianlucacosta.eighthbridge.core.facets
+package info.gianlucacosta.helios.facets
 
+import info.gianlucacosta.eighthbridge.core.facets.TimestampedGraphDiff
 import info.gianlucacosta.eighthbridge.core.{Graph, Link, Vertex}
+import info.gianlucacosta.helios.time.Timestamp
 
-trait HasTimestamp {
+trait HasTimestamp extends Facet {
   def timestamp: Timestamp
 
   def isNewerThan(other: HasTimestamp): Boolean =

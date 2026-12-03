@@ -1,9 +1,10 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
 import info.gianlucacosta.eighthbridge.core.{Graph, Link, Vertex}
+import info.gianlucacosta.helios.facets.Facet
 import info.gianlucacosta.helios.mathutils.Numbers
 
-trait HasWeight {
+trait HasWeight extends Facet {
   def weight: Weight
 
   override def toString: String =

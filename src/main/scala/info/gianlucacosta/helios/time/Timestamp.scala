@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.core.facets
+package info.gianlucacosta.helios.time
 
 object Timestamp {
   def now: Timestamp =

@@ -1,6 +1,7 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
 import info.gianlucacosta.eighthbridge.core.{Graph, Link, Vertex}
+import info.gianlucacosta.helios.facets.HasTimestamp
 
 case class TimestampedGraphDiff[V <: Vertex with HasTimestamp, L <: Link with HasTimestamp](
                                                                                              updatedVertexes: Set[V],

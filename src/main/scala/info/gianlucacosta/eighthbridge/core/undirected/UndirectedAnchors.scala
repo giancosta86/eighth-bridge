@@ -1,7 +1,8 @@
 package info.gianlucacosta.eighthbridge.core.undirected
 
 import info.gianlucacosta.eighthbridge.core.facets.HasName
-import info.gianlucacosta.eighthbridge.core.{Anchors, Facet, Vertex}
+import info.gianlucacosta.eighthbridge.core.{Anchors, Vertex}
+import info.gianlucacosta.helios.facets.Facet
 
 class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)
   extends Anchors[V](oneVertex, anotherVertex) {

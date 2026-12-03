@@ -1,6 +1,8 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
-trait HasStyleClassesSettable extends TimestampedPrototype with HasStyleClasses {
+import info.gianlucacosta.helios.facets.TimestampedFacet
+
+trait HasStyleClassesSettable extends TimestampedFacet with HasStyleClasses {
   private var _styleClasses: Set[String] =
     Set()
 

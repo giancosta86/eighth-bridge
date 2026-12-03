@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.core.facets
+package info.gianlucacosta.helios.facets
 
 //TODO! Move this to Helios?
 

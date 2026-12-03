@@ -1,4 +1,6 @@
-package info.gianlucacosta.eighthbridge.core.facets
+package info.gianlucacosta.helios.facets
+
+import info.gianlucacosta.helios.time.Timestamp
 
 class TimestampedPrototype extends Prototype with HasTimestamp {
   private var _timestamp: Timestamp =

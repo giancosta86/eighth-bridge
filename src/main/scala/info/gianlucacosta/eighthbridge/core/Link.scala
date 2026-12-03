@@ -1,6 +1,6 @@
 package info.gianlucacosta.eighthbridge.core
 
-import info.gianlucacosta.eighthbridge.core.entities.IntBasedEntity
+import info.gianlucacosta.helios.entities.IntBasedEntity
 
 trait Link extends IntBasedEntity
 

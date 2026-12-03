@@ -1,6 +1,8 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
-trait HasBarbsSettable extends TimestampedPrototype with HasBarbs {
+import info.gianlucacosta.helios.facets.TimestampedFacet
+
+trait HasBarbsSettable extends TimestampedFacet with HasBarbs {
   private var _barbs: Barbs =
     Barbs.Default
 

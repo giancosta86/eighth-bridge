@@ -1,8 +1,8 @@
 package info.gianlucacosta.eighthbridge.core
 
-import info.gianlucacosta.eighthbridge.core.MapUtils._
 import info.gianlucacosta.eighthbridge.core.directed.{Arc, DirectedAnchors, DirectedGraphExtensionOps}
 import info.gianlucacosta.eighthbridge.core.undirected.{Edge, UndirectedAnchors, UndirectedGraphExtensionOps}
+import info.gianlucacosta.helios.collections.MapUtils._
 
 import scala.language.implicitConversions
 
