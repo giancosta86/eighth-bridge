@@ -38,4 +38,7 @@ private class VertexLabel(initialVertex: VisualVertex with HasLabel) extends Lab
 
     vertex
   )
+
+  minWidth =
+    35
 }
