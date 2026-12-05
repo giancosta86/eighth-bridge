@@ -108,7 +108,7 @@ trait DirectedGraphExtensionOps[V <: Vertex, A <: Arc] {
    * <li>Any cycle in the graph will immediately return None</li>
    * </ul>
    */
-  def fold[T](initialValue: T)(vertexFoldProcessor: VertexFoldProcessor[T, V]): Option[T] = {
+  def fold[T](initialValue: T)(vertexFoldProcessor: (T, V) => T): Option[T] = {
     /*
      * At the beginning of the algorithm, no vertex has been processed;
      * consequently, the fringe - i.e., the buffer of vertexes to process -
@@ -129,7 +129,7 @@ trait DirectedGraphExtensionOps[V <: Vertex, A <: Arc] {
   @tailrec
   private def fold[T](
                        cumulatedResult: T,
-                       vertexFoldProcessor: VertexFoldProcessor[T, V],
+                       vertexFoldProcessor: (T, V) => T,
                        processedVertexes: Set[V],
                        fringe: List[V]
                      ): Option[T] = {
