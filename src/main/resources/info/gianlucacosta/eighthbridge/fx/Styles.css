@@ -41,6 +41,9 @@
     -fx-border-radius: 16px;
 
     -fx-clip: true;
+
+    -fx-alignment: center;
+    -fx-text-alignment: center;
 }
 
 .vertex .ellipse {
@@ -85,6 +88,9 @@
     -fx-font-size: 17px;
     -fx-font-weight: bold;
     -fx-fill: black;
+
+    -fx-alignment: center;
+    -fx-text-alignment: center;
 }
 
 
