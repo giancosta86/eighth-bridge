@@ -1,5 +1,6 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
+import info.gianlucacosta.eighthbridge.core.undirected.Edge
 import info.gianlucacosta.eighthbridge.core.{Graph, Link, Vertex}
 import info.gianlucacosta.helios.facets.Facet
 import info.gianlucacosta.helios.mathutils.Numbers
@@ -109,6 +110,82 @@ object HasWeight {
       }
 
       throw new Exception("This point should never be reached!")
+    }
+  }
+
+  implicit class WeightedUndirectedGraphExtensions[V <: Vertex, E <: Edge with HasWeight](self: Graph[V, E]) {
+    def getPrimSst(startVertex: V): Option[Set[E]] = {
+      if (!self.vertexes.contains(startVertex)) {
+        return None
+      }
+
+      if (self.isolatedVertexes.nonEmpty) {
+        return None
+      }
+
+      var treeVertexes: Set[V] =
+        Set(startVertex)
+
+      var treeEdges: Set[E] =
+        Set()
+
+      var fringe: Set[V] =
+        self.vertexes - startVertex
+
+      var closestTreeVertexByVertex: Map[V, V] =
+        fringe
+          .map(_ -> startVertex)
+          .toMap
+
+      var minDistanceFromTreeByVertex: Map[V, Weight] =
+        fringe
+          .map(vertex =>
+            vertex ->
+              self.getMinWeightBetween(vertex, startVertex)
+          )
+          .toMap
+
+      while (fringe.nonEmpty) {
+        val (nextTreeVertex, nextTreeEdge) =
+          fringe
+            .map(vertex => {
+              val closestTreeVertex =
+                closestTreeVertexByVertex(vertex)
+
+              self
+                .getMinLinkBetween(vertex, closestTreeVertex)
+                .map(vertex -> _)
+            })
+            .collect {
+              case Some((vertex, bestEdge)) =>
+                vertex -> bestEdge
+            }
+            .minBy(_._2.weight)
+
+        treeVertexes +=
+          nextTreeVertex
+
+        treeEdges +=
+          nextTreeEdge
+
+        fringe -=
+          nextTreeVertex
+
+        fringe.foreach(vertex => {
+          val minDistanceFromNextTreeVertex =
+            self.getMinWeightBetween(vertex, nextTreeVertex)
+
+          if (minDistanceFromNextTreeVertex < minDistanceFromTreeByVertex(vertex)) {
+            closestTreeVertexByVertex +=
+              vertex -> nextTreeVertex
+
+            minDistanceFromTreeByVertex +=
+              vertex -> minDistanceFromNextTreeVertex
+          }
+        })
+      }
+
+      Some(treeEdges)
     }
   }
 }
