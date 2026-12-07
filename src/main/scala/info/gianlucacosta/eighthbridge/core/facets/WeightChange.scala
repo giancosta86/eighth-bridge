@@ -8,5 +8,5 @@ case class WeightChange(
                                                    previousWeight: Weight
                                                  ) {
   override def toString: String =
-    s"${Numbers.smartString(previousWeight) -> Numbers.smartString(link.weight)}"
+    s"${Numbers.smartString(previousWeight)} -> ${Numbers.smartString(link.weight)}"
 }
