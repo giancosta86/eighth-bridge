@@ -1,5 +1,6 @@
 package info.gianlucacosta.eighthbridge.core.facets
 
+import info.gianlucacosta.eighthbridge.core.{Graph, Link, Vertex}
 import info.gianlucacosta.helios.facets.TimestampedFacet
 import info.gianlucacosta.helios.mathutils.Numbers
 
@@ -66,4 +67,50 @@ trait HasBoundedWeightSettable extends TimestampedFacet with HasBoundedWeight {
       result
     } else
       this
+}
+
+
+object HasBoundedWeightSettable {
+  implicit class MetricGraphExtensions[V <: Vertex, L <: Link with HasBoundedWeightSettable](self: Graph[V, L]) {
+    def enforceTriangularity(): (Graph[V, L], Set[WeightChange]) = {
+      var resultGraph =
+        self
+
+      var weightChanges: Set[WeightChange] =
+        Set()
+
+      resultGraph.vertexes.foreach(vi =>
+        (resultGraph.vertexes - vi).foreach(vj => {
+          resultGraph.getMinLinkBetween(vi, vj).foreach(ij =>
+            (resultGraph.vertexes - vi - vj).foreach(vk =>
+              resultGraph.getMinLinkBetween(vj, vk).foreach(jk =>
+                resultGraph.getMinLinkBetween(vi, vk).foreach(ik =>
+                  if (ij.weight + jk.weight < ik.weight) {
+                    val newWeight =
+                      resultGraph
+                        .getMinPathLengthBetween(vi, vk)
+                        .get
+
+                    val updatedIk =
+                      ik.setWeight(newWeight)
+
+                    val weightChange =
+                      WeightChange(updatedIk, ik.weight)
+
+                    resultGraph =
+                      resultGraph.updateLink(updatedIk)
+
+                    weightChanges +=
+                      weightChange
+                  }
+                )
+              )
+            )
+          )
+        })
+      )
+
+      (resultGraph, weightChanges)
+    }
+  }
 }
