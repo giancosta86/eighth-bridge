@@ -9,7 +9,7 @@ import scalafx.beans.property.ObjectProperty
 import scalafx.geometry.Point2D
 import scalafx.scene.Group
 
-import java.lang.Math.{cos, sqrt, toRadians}
+import java.lang.Math.{sin, cos, sqrt, toRadians}
 
 private class BarbsNode(
                          initialSourcePoint: Point2D,
@@ -103,14 +103,24 @@ private object BarbsNode {
         deltaX * deltaX + squaredDeltaY
 
       val d =
-        arrowSource.x * deltaX + arrowSource.y * deltaY - a + self.length * sqrt(a) * cos(barbAngle)
+        arrowSource.x * deltaX +
+          arrowSource.y * deltaY -
+          a +
+          self.length * cos(barbAngle) * sqrt(a)
 
       if (deltaY != 0) {
         val halfB =
-          arrowTarget.y * deltaX * deltaY - arrowTarget.x * squaredDeltaY - d * deltaX
+          arrowTarget.y * deltaX * deltaY -
+            arrowTarget.x * squaredDeltaY -
+            d * deltaX
 
         val c =
-          squaredDeltaY * (arrowTarget.x * arrowTarget.x + arrowTarget.y * arrowTarget.y - self.length * self.length) + d * (d - 2 * arrowTarget.y * deltaY)
+          squaredDeltaY * (
+            arrowTarget.x * arrowTarget.x +
+              arrowTarget.y * arrowTarget.y -
+              self.length * self.length
+            ) +
+              d * (d - 2 * arrowTarget.y * deltaY)
 
         val deltaQuarterRoot =
           sqrt(halfB * halfB - a * c)
@@ -119,18 +129,25 @@ private object BarbsNode {
           (-halfB - deltaQuarterRoot) / a
 
         val leftY =
-          (d - deltaX * leftX) / deltaY
+          (d - leftX * deltaX) / deltaY
 
         val rightX =
           (-halfB + deltaQuarterRoot) / a
 
         val rightY =
-          (d - deltaX * rightX) / deltaY
+          (d - rightX * deltaX) / deltaY
 
         Some(
           (
-            new Point2D(leftX, leftY),
-            new Point2D(rightX, rightY)
+            new Point2D(
+              leftX,
+              leftY
+            ),
+
+            new Point2D(
+              rightX,
+              rightY
+            )
           )
         )
       } else {
@@ -138,16 +155,20 @@ private object BarbsNode {
           val sharedX =
             d / deltaX
 
-          val horizontalSide =
-            Math.abs(arrowTarget.x - sharedX)
-
-          val verticalSide =
-            Math.sqrt(self.length * self.length - horizontalSide * horizontalSide)
+          val yDistance: Double =
+            self.length * sin(barbAngle)
 
           Some(
             (
-              new Point2D(sharedX, arrowTarget.y - verticalSide),
-              new Point2D(sharedX, arrowTarget.y + verticalSide)
+              new Point2D(
+                sharedX,
+                arrowTarget.y - yDistance
+              ),
+
+              new Point2D(
+                sharedX,
+                arrowTarget.y + yDistance
+              )
             )
           )
         } else
