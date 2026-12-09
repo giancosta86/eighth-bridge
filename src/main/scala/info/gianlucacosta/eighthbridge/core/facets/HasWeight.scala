@@ -16,6 +16,7 @@ object HasWeight {
   implicit class WeightedIterableExtensions(self: Iterable[HasWeight]) {
     def totalWeight: Weight =
       self
+        .toList
         .map(_.weight)
         .sum
   }
