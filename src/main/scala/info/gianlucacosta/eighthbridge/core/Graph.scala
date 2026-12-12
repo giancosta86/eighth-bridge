@@ -1,20 +1,22 @@
 package info.gianlucacosta.eighthbridge.core
 
-import info.gianlucacosta.eighthbridge.core.directed.{Arc, DirectedAnchors, DirectedGraphExtensionOps}
-import info.gianlucacosta.eighthbridge.core.undirected.{Edge, UndirectedAnchors, UndirectedGraphExtensionOps}
+import info.gianlucacosta.eighthbridge.core.directed.{Arc, DirectedAnchors}
+import info.gianlucacosta.eighthbridge.core.undirected.{Edge, UndirectedAnchors, UnionFind}
 import info.gianlucacosta.helios.collections.MapUtils._
 
+import scala.annotation.tailrec
 import scala.language.implicitConversions
 
-final class Graph[
+sealed abstract class Graph[
   V <: Vertex,
   L <: Link
-] private (
+] protected (
    val vertexes: Set[V],
    val linksByAnchors: Map[Anchors[V], Set[L]],
-   anchorsCreator: (V, V) => Anchors[V],
-   val isDirected: Boolean
+   anchorsCreator: (V, V) => Anchors[V]
  ) {
+  val isDirected: Boolean
+
   @transient
   lazy val vertexesById: Map[Vertex#Id, V] =
     vertexes
@@ -34,22 +36,12 @@ final class Graph[
   lazy val nonEmpty: Boolean =
     vertexes.nonEmpty
 
-  private def copy(
+  protected def copy(
                   updatedVertexes: Set[V] =
                     vertexes,
                   updatedLinksByAnchors: Map[Anchors[V], Set[L]] =
                     linksByAnchors
-                  ): Graph[V, L] =
-    new Graph(
-      vertexes =
-        updatedVertexes,
-      linksByAnchors =
-        updatedLinksByAnchors,
-      anchorsCreator =
-        anchorsCreator,
-      isDirected =
-        isDirected
-    )
+                  ): Graph[V, L]
 
   def addVertexes(vertexesToAdd: Set[V]): Graph[V, L] =
     copy(
@@ -294,29 +286,10 @@ final class Graph[
 
 object Graph {
   def createUndirected[V <: Vertex, E <: Edge](): Graph[V, E] =
-    new Graph[V, E](
-      vertexes =
-        Set(),
-      linksByAnchors =
-        Map(),
-      anchorsCreator =
-        (one, another) => new UndirectedAnchors[V](one, another),
-      isDirected =
-        false
-    )
+    new UndirectedGraph[V, E]
 
-  def createDirected[V <: Vertex, A <: Arc](): Graph[V, A] = {
-    new Graph[V, A](
-      vertexes =
-        Set(),
-      linksByAnchors =
-        Map(),
-      anchorsCreator =
-        (source, target) => new DirectedAnchors[V](source, target),
-      isDirected =
-        true
-    )
-  }
+  def createDirected[V <: Vertex, A <: Arc](): Graph[V, A] =
+    new DirectedGraph[V, A]
 
   implicit def autoUpcast[
     ParentVertex <: Vertex,
@@ -327,15 +300,312 @@ object Graph {
    ): Graph[ParentVertex, ParentLink] =
     self.asInstanceOf[Graph[ParentVertex, ParentLink]]
 
+  implicit def castToUndirectedGraph[V <: Vertex, E <: Edge](graph: Graph[V, E]): UndirectedGraph[V, E] =
+    graph.asInstanceOf[UndirectedGraph[V, E]]
+
+  implicit def castToDirectedGraph[V <: Vertex, A <: Arc](graph: Graph[V, A]): DirectedGraph[V, A] =
+    graph.asInstanceOf[DirectedGraph[V, A]]
+
   implicit class GraphExtensions[V <: Vertex, L <: Link](self: Graph[V, L]) {
     def downcast[ChildVertex <: V, ChildLink <: Link]: Graph[ChildVertex, ChildLink] =
       self.asInstanceOf[Graph[ChildVertex, ChildLink]]
   }
+}
 
-  implicit class UndirectedGraphExtensions[V <: Vertex, E <: Edge](val self: Graph[V, E])
-    extends UndirectedGraphExtensionOps[V, E]
+class UndirectedGraph[V <: Vertex, E <: Edge] private (
+                                                     vertexes: Set[V],
+                                                     edgesByAnchors: Map[Anchors[V], Set[E]]
+                                                     ) extends Graph[V, E](
+  vertexes =
+    vertexes,
+  linksByAnchors =
+    edgesByAnchors,
+  anchorsCreator =
+    (one, another) =>
+      new UndirectedAnchors(one, another)
+) {
+  private [core] def this() =
+    this(
+      vertexes =
+        Set[V](),
+      edgesByAnchors =
+        Map[Anchors[V], Set[E]]()
+    )
+  override val isDirected: Boolean =
+    false
+
+  override protected def copy(updatedVertexes: Set[V], updatedLinksByAnchors: Map[Anchors[V], Set[E]]): Graph[V, E] =
+    new UndirectedGraph(
+      vertexes =
+        updatedVertexes,
+      updatedLinksByAnchors
+    )
+
+  @transient
+  lazy val isCyclic: Boolean = {
+    var unionFind =
+      new UnionFind[V, E](this)
+
+    links
+      .view
+      .takeWhile(_ =>
+        !unionFind.hasCycles
+      )
+      .foreach(link =>
+        unionFind =
+          unionFind.add(link)
+      )
+
+    unionFind.hasCycles
+  }
+
+  @transient
+  lazy val isComplete: Boolean =
+    vertexes
+      .forall(
+        getNeighbors(_).size == vertexes.size - 1
+      )
+}
 
 
-  implicit class DirectedGraphExtensions[V <: Vertex, A <: Arc](val self: Graph[V, A])
-    extends DirectedGraphExtensionOps[V, A]
+class DirectedGraph[V <: Vertex, A <: Arc] private (
+                                            vertexes: Set[V],
+                                            arcsByAnchors: Map[Anchors[V], Set[A]]
+                                          )
+extends Graph[V, A](
+  vertexes =
+    vertexes,
+  linksByAnchors =
+    arcsByAnchors,
+  anchorsCreator =
+    (source, target) =>
+      new DirectedAnchors(source, target)
+) {
+  private [core] def this() =
+    this(
+      vertexes =
+        Set[V](),
+      arcsByAnchors =
+        Map[Anchors[V], Set[A]]()
+    )
+
+  override val isDirected: Boolean =
+    true
+
+  override protected def copy(updatedVertexes: Set[V], updatedLinksByAnchors: Map[Anchors[V], Set[A]]): Graph[V, A] =
+    new DirectedGraph(
+      vertexes =
+        updatedVertexes,
+      arcsByAnchors =
+        updatedLinksByAnchors
+    )
+
+  @transient
+  lazy val successorsByVertex: Map[V, Set[V]] =
+    linksByAnchors
+      .keySet
+      .groupBy(_.first)
+      .mapValues(
+        _.map(_.second)
+      )
+
+  /**
+   * Returns the set of vertexes that are target of any link exiting the given vertex.
+   */
+  def getSuccessors(vertex: V): Set[V] =
+    successorsByVertex.getOrElse(
+      vertex,
+      Set()
+    )
+
+  @transient
+  lazy val exitingLinksByVertex: Map[V, Set[A]] =
+    linksByAnchors
+      .groupBy { case (anchors, _) =>
+        anchors.first
+      }
+      .mapValues(
+        _.flatMap({
+            case (_, links) => links
+          })
+          .toSet
+      )
+
+  /**
+   * Returns the set of links whose source is the given vertex.
+   */
+  def getExitingLinks(vertex: V): Set[A] =
+    exitingLinksByVertex.getOrElse(
+      vertex,
+      Set()
+    )
+
+  @transient
+  lazy val predecessorsByVertex: Map[V, Set[V]] =
+    linksByAnchors
+      .keySet
+      .groupBy(_.second)
+      .mapValues(
+        _.map(_.first)
+      )
+
+  /**
+   * Returns the set of vertexes that are source of any link entering the given vertex.
+   */
+  def getPredecessors(vertex: V): Set[V] =
+    predecessorsByVertex.getOrElse(
+      vertex,
+      Set()
+    )
+
+  @transient
+  lazy val enteringLinksByVertex: Map[V, Set[A]] =
+    linksByAnchors
+      .view
+      .groupBy { case (anchors, _) =>
+        anchors.second
+      }
+      .mapValues(
+        _.flatMap({
+            case (_, links) => links
+          })
+          .toSet
+      )
+
+  /**
+   * Returns the set of links whose target is the given vertex.
+   */
+  def getEnteringLinks(vertex: V): Set[A] =
+    enteringLinksByVertex.getOrElse(
+      vertex,
+      Set()
+    )
+
+  /**
+   * The vertexes having no entering links
+   */
+  @transient
+  lazy val rootVertexes: Set[V] =
+    vertexes -- enteringLinksByVertex.keySet
+
+  /**
+   * The vertexes having no exiting links
+   */
+  @transient
+  lazy val leafVertexes: Set[V] =
+    vertexes -- exitingLinksByVertex.keySet
+
+
+  /**
+   * Takes an initial value and applies the given <b>VertexFoldProcessor</b> to every vertex
+   * in the graph, starting from the root vertexes, with the following rules:
+   *
+   * <ul>
+   * <li>Each node will be processed <b>only</b> if all of its <i>predecessors</i> have been processed</li>
+   *
+   * <li>Any cycle in the graph will immediately return None</li>
+   * </ul>
+   */
+  def fold[T](initialValue: T)(vertexFoldProcessor: (T, V) => T): Option[T] = {
+    /*
+     * At the beginning of the algorithm, no vertex has been processed;
+     * consequently, the fringe - i.e., the buffer of vertexes to process -
+     * coincides with the root vertexes, having no predecessors by definition.
+     */
+    fold(
+      cumulatedResult =
+        initialValue,
+      vertexFoldProcessor =
+        vertexFoldProcessor,
+      processedVertexes =
+        Set(),
+      fringe =
+        rootVertexes.toList
+    )
+  }
+
+  @tailrec
+  private def fold[T](
+                       cumulatedResult: T,
+                       vertexFoldProcessor: (T, V) => T,
+                       processedVertexes: Set[V],
+                       fringe: List[V]
+                     ): Option[T] = {
+    fringe match {
+      /*
+       * If the fringe contains at least one vertex to consider, the algorithm can go on.
+       */
+      case currentVertex :: fringeTail =>
+        val currentPredecessors =
+          getPredecessors(currentVertex)
+
+        /*
+         * If all the predecessors of the current vertex have already been explored,
+         * such vertex conceptually behaves now like a root vertex and can be processed.
+         */
+        if (currentPredecessors.subsetOf(processedVertexes)) {
+          val newCumulatedValue =
+            vertexFoldProcessor(
+              cumulatedResult,
+              currentVertex
+            )
+
+          val currentSuccessors =
+            getSuccessors(currentVertex)
+
+          /*
+           * The next step can occur, remembering that the current vertex has been processed
+           * in particular, the fringe tail, after losing the current node,
+           * can now include all the node's successors, except the ones already in the fringe.
+           */
+          fold(
+            cumulatedResult =
+              newCumulatedValue,
+            vertexFoldProcessor =
+              vertexFoldProcessor,
+            processedVertexes =
+              processedVertexes + currentVertex,
+            fringe =
+              (fringeTail ++ currentSuccessors).distinct
+          )
+        } else {
+          /*
+           * If the current vertex has at least a predecessor that was not already explored,
+           * which is the case when a vertex is the target of links from 2 or more distinct sources,
+           * it must be removed from the fringe: it will be re-added later, after processing
+           * one of its predecessors, as seen in the tail call above - provided the graph has no cycles.
+           */
+          fold(
+            cumulatedResult =
+              cumulatedResult,
+            vertexFoldProcessor =
+              vertexFoldProcessor,
+            processedVertexes =
+              processedVertexes,
+            fringe =
+              fringeTail
+          )
+        }
+
+        /*
+         * When the fringe is empty, there are no more vertexes that can be considered.
+         */
+      case Nil =>
+        /*
+         * If all the vertexes in the graph have been explored, the algorithm has succeeded;
+         * otherwise, it means that we are stuck in a cycle.
+         */
+        if (processedVertexes.size == vertexes.size)
+          Some(cumulatedResult)
+        else
+          None
+    }
+  }
+
+  @transient
+  lazy val isCyclic: Boolean =
+    fold[Unit](())(
+      (_, _) => ()
+    )
+      .isEmpty
 }
