@@ -9,15 +9,16 @@ package object facets {
      self: Graph[SourceV, SourceL]
    ) {
     def mapWithFacetsTo[TargetV <: Vertex, TargetL <: Link](
+       targetGraph: Graph[TargetV, TargetL],
        targetVertexCreator: (SourceV) => TargetV,
        targetLinkCreator: (SourceV, SourceV, SourceL) => TargetL
      ): Graph[TargetV, TargetL] = {
-      var targetGraph: Graph[TargetV, TargetL] = (
-        if (self.isDirected)
-          Graph.createDirected()
-        else
-          Graph.createUndirected()
-        ).asInstanceOf[Graph[TargetV, TargetL]]
+      require(targetGraph.isDirected == self.isDirected)
+
+      require(targetGraph.isEmpty)
+
+      var result =
+        targetGraph
 
       var targetVertexBySourceVertex: Map[SourceV, TargetV] =
         Map()
@@ -30,8 +31,8 @@ package object facets {
         targetVertexBySourceVertex +=
           sourceVertex -> targetVertex
 
-        targetGraph =
-          targetGraph.addVertex(targetVertex)
+        result =
+          result.addVertex(targetVertex)
       })
 
       self.links.foreach(sourceLink => {
@@ -48,11 +49,11 @@ package object facets {
           targetLinkCreator(firstSourceAnchor, secondSourceAnchor, sourceLink)
             .copyFacetsFrom(sourceLink)
 
-        targetGraph =
-          targetGraph.addLink(targetAnchors, targetLink)
+        result =
+          result.addLink(targetAnchors, targetLink)
       })
 
-      targetGraph
+      result
     }
   }
 }

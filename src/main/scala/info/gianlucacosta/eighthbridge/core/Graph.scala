@@ -285,12 +285,6 @@ sealed abstract class Graph[
 }
 
 object Graph {
-  def createUndirected[V <: Vertex, E <: Edge](): Graph[V, E] =
-    new UndirectedGraph[V, E]
-
-  def createDirected[V <: Vertex, A <: Arc](): Graph[V, A] =
-    new DirectedGraph[V, A]
-
   implicit def autoUpcast[
     ParentVertex <: Vertex,
     ParentLink <: Link,
@@ -300,19 +294,35 @@ object Graph {
    ): Graph[ParentVertex, ParentLink] =
     self.asInstanceOf[Graph[ParentVertex, ParentLink]]
 
-  implicit def castToUndirectedGraph[V <: Vertex, E <: Edge](graph: Graph[V, E]): UndirectedGraph[V, E] =
+  implicit def autocastToUndirectedGraph[V <: Vertex, E <: Edge](graph: Graph[V, E]): UndirectedGraph[V, E] =
     graph.asInstanceOf[UndirectedGraph[V, E]]
 
-  implicit def castToDirectedGraph[V <: Vertex, A <: Arc](graph: Graph[V, A]): DirectedGraph[V, A] =
+  implicit def autocastToDirectedGraph[V <: Vertex, A <: Arc](graph: Graph[V, A]): DirectedGraph[V, A] =
     graph.asInstanceOf[DirectedGraph[V, A]]
 
   implicit class GraphExtensions[V <: Vertex, L <: Link](self: Graph[V, L]) {
-    def downcast[ChildVertex <: V, ChildLink <: Link]: Graph[ChildVertex, ChildLink] =
+    def downcast[ChildVertex <: V, ChildLink <: L]: Graph[ChildVertex, ChildLink] =
       self.asInstanceOf[Graph[ChildVertex, ChildLink]]
   }
 }
 
-class UndirectedGraph[V <: Vertex, E <: Edge] private (
+object UndirectedGraph {
+  implicit def autoUpcast[
+    ParentVertex <: Vertex,
+    ParentEdge <: Edge,
+    ChildVertex <: ParentVertex,
+    ChildEdge <: ParentEdge](
+                              self: UndirectedGraph[ChildVertex, ChildEdge]
+                            ): UndirectedGraph[ParentVertex, ParentEdge] =
+    self.asInstanceOf[UndirectedGraph[ParentVertex, ParentEdge]]
+
+  implicit class UndirectedGraphExtensions[V <: Vertex, E <: Edge](self: UndirectedGraph[V, E]) {
+    def downcast[ChildVertex <: V, ChildEdge <: E]: UndirectedGraph[ChildVertex, ChildEdge] =
+      self.asInstanceOf[UndirectedGraph[ChildVertex, ChildEdge]]
+  }
+}
+
+class UndirectedGraph[V <: Vertex, E <: Edge] protected (
                                                      vertexes: Set[V],
                                                      edgesByAnchors: Map[Anchors[V], Set[E]]
                                                      ) extends Graph[V, E](
@@ -324,7 +334,7 @@ class UndirectedGraph[V <: Vertex, E <: Edge] private (
     (one, another) =>
       new UndirectedAnchors(one, another)
 ) {
-  private [core] def this() =
+  def this() =
     this(
       vertexes =
         Set[V](),
@@ -367,8 +377,23 @@ class UndirectedGraph[V <: Vertex, E <: Edge] private (
       )
 }
 
+object DirectedGraph {
+  implicit def autoUpcast[
+    ParentVertex <: Vertex,
+    ParentArc <: Arc,
+    ChildVertex <: ParentVertex,
+    ChildArc <: ParentArc](
+                              self: DirectedGraph[ChildVertex, ChildArc]
+                            ): DirectedGraph[ParentVertex, ParentArc] =
+    self.asInstanceOf[DirectedGraph[ParentVertex, ParentArc]]
 
-class DirectedGraph[V <: Vertex, A <: Arc] private (
+  implicit class DirectedGraphExtensions[V <: Vertex, A <: Arc](self: DirectedGraph[V, A]) {
+    def downcast[ChildVertex <: V, ChildArc <: A]: DirectedGraph[ChildVertex, ChildArc] =
+      self.asInstanceOf[DirectedGraph[ChildVertex, ChildArc]]
+  }
+}
+
+class DirectedGraph[V <: Vertex, A <: Arc] protected (
                                             vertexes: Set[V],
                                             arcsByAnchors: Map[Anchors[V], Set[A]]
                                           )
@@ -381,7 +406,7 @@ extends Graph[V, A](
     (source, target) =>
       new DirectedAnchors(source, target)
 ) {
-  private [core] def this() =
+  def this() =
     this(
       vertexes =
         Set[V](),
