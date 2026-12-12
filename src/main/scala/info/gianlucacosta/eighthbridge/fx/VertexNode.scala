@@ -11,6 +11,7 @@ import scalafx.geometry.{Dimension2D, Point2D}
 import scalafx.scene.input.MouseEvent
 
 import scala.collection.JavaConversions._
+import info.gianlucacosta.helios.reflection._
 
 /**
  * JavaFX node rendering a VisualVertex
@@ -30,14 +31,14 @@ abstract class VertexNode(graphCanvas: GraphCanvas, initialVertex: VisualVertex)
       "vertex"
     )
 
-    Facet
-      .as[HasStyleClasses](vertex())
+    vertex()
+      .safeAs[HasStyleClasses]
       .map(_.styleClasses)
       .foreach(styleClass.addAll(_))
 
     val selected =
-      Facet
-        .as[HasSelected](vertex())
+      vertex()
+        .safeAs[HasSelected]
         .exists(_.selected)
 
     this.pseudoClassStateChanged(
@@ -53,8 +54,8 @@ abstract class VertexNode(graphCanvas: GraphCanvas, initialVertex: VisualVertex)
   val height: ReadOnlyDoubleProperty
 
   protected override def handlePrimaryPressed(mouseEvent: MouseEvent): Unit = {
-    Facet
-      .as[HasSelected](vertex())
+    vertex()
+      .safeAs[HasSelected]
       .map(_.selected)
       .foreach(selected => {
         if (mouseEvent.controlDown) {
@@ -100,8 +101,8 @@ abstract class VertexNode(graphCanvas: GraphCanvas, initialVertex: VisualVertex)
   }
 
   override protected def handleDrag(deltaFromLatest: Delta2D, event: MouseEvent, startEvent: MouseEvent): Unit = {
-    Facet
-      .as[HasSelected](vertex())
+    vertex()
+      .safeAs[HasSelected]
       .foreach(withSelected => {
         if (withSelected.selected) {
           controller

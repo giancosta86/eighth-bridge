@@ -10,6 +10,7 @@ import scalafx.geometry.Point2D
 import scalafx.scene.input.MouseEvent
 
 import scala.collection.JavaConversions._
+import info.gianlucacosta.helios.reflection._
 
 /**
  * JavaFX node rendering a VisualLink
@@ -29,14 +30,14 @@ abstract class LinkNode(graphCanvas: GraphCanvas, initialLink: VisualLink)
       "link"
     )
 
-    Facet
-      .as[HasStyleClasses](link())
+    link()
+      .safeAs[HasStyleClasses]
       .map(_.styleClasses)
       .foreach(styleClass.addAll(_))
 
     val selected =
-      Facet
-        .as[HasSelected](link())
+      link()
+        .safeAs[HasSelected]
         .exists(_.selected)
 
     this.pseudoClassStateChanged(
@@ -51,8 +52,8 @@ abstract class LinkNode(graphCanvas: GraphCanvas, initialLink: VisualLink)
   //TODO! Remove all println() calls!
 
   protected override def handlePrimaryPressed(mouseEvent: MouseEvent): Unit = {
-    Facet
-      .as[HasSelected](link())
+    link()
+      .safeAs[HasSelected]
       .map(_.selected)
       .foreach(selected => {
         if (mouseEvent.controlDown) {

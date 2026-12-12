@@ -10,6 +10,7 @@ import info.gianlucacosta.helios.fx.geometry.Segment
 import scalafx.Includes._
 import scalafx.beans.binding.Bindings
 import scalafx.geometry.Point2D
+import info.gianlucacosta.helios.reflection._
 
 class LabeledLinkNode(graphCanvas: GraphCanvas, initialLink: VisualLink with HasLabel with HasOptionalCustomLabelCenterSettable)
   extends PlainLinkNode(graphCanvas, initialLink) {
@@ -19,8 +20,8 @@ class LabeledLinkNode(graphCanvas: GraphCanvas, initialLink: VisualLink with Has
   private val firstHandlePoint =
     Bindings.createObjectBinding[Option[Point2D]](
       () =>
-        Facet
-          .as[HasHandles](link())
+        link()
+          .safeAs[HasHandles]
           .flatMap(
             _
               .handles

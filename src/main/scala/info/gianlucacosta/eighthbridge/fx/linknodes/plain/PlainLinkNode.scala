@@ -11,11 +11,12 @@ import info.gianlucacosta.helios.facets.Facet
 import scalafx.Includes._
 import scalafx.beans.binding.Bindings
 import scalafx.geometry.Point2D
+import info.gianlucacosta.helios.reflection._
 
 object PlainLinkNode {
   def getActualBarbs(link: Link): Option[Barbs] =
-    Facet
-      .as[Arc](link)
+    link
+      .safeAs[Arc]
       .map(_.barbs)
 }
 
@@ -32,8 +33,8 @@ class PlainLinkNode(graphCanvas: GraphCanvas, initialLink: VisualLink)
     graphCanvas.vertexNodesByVertex(targetVertex)
 
   private val initialHandles: List[LinkHandle] =
-    Facet
-      .as[HasHandles](initialLink)
+    initialLink
+      .safeAs[HasHandles]
       .map(_.handles)
       .getOrElse(Nil)
 
@@ -55,8 +56,8 @@ class PlainLinkNode(graphCanvas: GraphCanvas, initialLink: VisualLink)
       handles <==
         Bindings.createObjectBinding(
           () =>
-            Facet
-              .as[HasHandles](link())
+            link()
+              .safeAs[HasHandles]
               .map(_.handles)
               .getOrElse(Nil),
 

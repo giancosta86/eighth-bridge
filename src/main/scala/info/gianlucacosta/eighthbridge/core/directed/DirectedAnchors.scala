@@ -1,8 +1,9 @@
 package info.gianlucacosta.eighthbridge.core.directed
 
 import info.gianlucacosta.eighthbridge.core.facets.HasName
+import info.gianlucacosta.eighthbridge.core.facets.HasName.NamedPairExtensions
 import info.gianlucacosta.eighthbridge.core.{Anchors, Vertex}
-import info.gianlucacosta.helios.facets.Facet
+import info.gianlucacosta.helios.reflection._
 
 class DirectedAnchors[V <: Vertex](val source: V, val target: V)
   extends Anchors[V](source, target) {
@@ -20,8 +21,8 @@ class DirectedAnchors[V <: Vertex](val source: V, val target: V)
     toPair == other.toPair
 
   override def toString: String =
-    Facet.as[HasName](source).flatMap(namedSource =>
-      Facet.as[HasName](target).map(namedTarget =>
+    source.safeAs[HasName].flatMap(namedSource =>
+      target.safeAs[HasName].map(namedTarget =>
         (namedSource, namedTarget)
           .namePair
       ))

@@ -6,6 +6,7 @@ import info.gianlucacosta.eighthbridge.fx.Delta2D._
 import info.gianlucacosta.eighthbridge.fx.facets.HasCenterSettable
 import info.gianlucacosta.helios.facets.Facet
 import info.gianlucacosta.helios.fx.Includes.extendPoint2D
+import info.gianlucacosta.helios.reflection._
 
 package object fx {
   type VisualGraph =
@@ -14,13 +15,15 @@ package object fx {
   implicit class VisualGraphExtensions(self: VisualGraph) {
     def selectedVertexes: Set[VisualVertex] =
       self.vertexes.filter(vertex =>
-        Facet.as[HasSelected](vertex)
+        vertex
+          .safeAs[HasSelected]
           .exists(_.selected)
       )
 
     def selectedLinks: Set[VisualLink] =
       self.links.filter(link =>
-        Facet.as[HasSelected](link)
+        link
+          .safeAs[HasSelected]
           .exists(_.selected)
       )
 

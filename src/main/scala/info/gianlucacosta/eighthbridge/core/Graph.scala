@@ -1,8 +1,10 @@
 package info.gianlucacosta.eighthbridge.core
 
 import info.gianlucacosta.eighthbridge.core.directed.{Arc, DirectedAnchors}
+import info.gianlucacosta.eighthbridge.core.facets.TimestampedGraphDiff
 import info.gianlucacosta.eighthbridge.core.undirected.{Edge, UndirectedAnchors, UnionFind}
 import info.gianlucacosta.helios.collections.MapUtils._
+import info.gianlucacosta.helios.facets.HasTimestamp
 
 import scala.annotation.tailrec
 import scala.language.implicitConversions
@@ -303,6 +305,70 @@ object Graph {
   implicit class GraphExtensions[V <: Vertex, L <: Link](self: Graph[V, L]) {
     def downcast[ChildVertex <: V, ChildLink <: L]: Graph[ChildVertex, ChildLink] =
       self.asInstanceOf[Graph[ChildVertex, ChildLink]]
+  }
+
+  implicit class TimestampedGraphExtensions[
+    V <: Vertex with HasTimestamp,
+    L <: Link with HasTimestamp](
+                                  self: Graph[V, L]
+                                ) {
+    def getDiffSince(referenceGraph: Graph[V, L]): TimestampedGraphDiff[V, L] = {
+      val addedVertexes =
+        self.vertexes -- referenceGraph.vertexes
+
+      val addedLinks =
+        self.links -- referenceGraph.links
+
+      val removedVertexes =
+        referenceGraph.vertexes -- self.vertexes
+
+      val removedLinks =
+        referenceGraph.links -- self.links
+
+      val keptVertexes =
+        self.vertexes -- addedVertexes
+
+      val updatedVertexes =
+        keptVertexes
+          .filter(vertex => {
+            val referenceVertex =
+              referenceGraph.vertexesById(vertex.id)
+
+            vertex.isNewerThan(referenceVertex)
+          })
+
+      val keptLinks =
+        self.links -- addedLinks
+
+      val updatedLinks =
+        keptLinks
+          .filter(link => {
+            val referenceLink =
+              referenceGraph.linksById(link.id)
+
+            link.isNewerThan(referenceLink)
+          })
+
+      TimestampedGraphDiff(
+        updatedVertexes =
+          updatedVertexes,
+
+        updatedLinks =
+          updatedLinks,
+
+        addedVertexes =
+          addedVertexes,
+
+        addedLinks =
+          addedLinks,
+
+        removedVertexes =
+          removedVertexes,
+
+        removedLinks =
+          removedLinks
+      )
+    }
   }
 }
 
